@@ -5,6 +5,8 @@
     <!-- Приложение никуда ничего не отправляет: разрешение удаляется, даже если его добавит библиотека. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".EmotionControlApp"
         android:allowBackup="false"
@@ -25,5 +27,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".reminders.ReminderTimeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

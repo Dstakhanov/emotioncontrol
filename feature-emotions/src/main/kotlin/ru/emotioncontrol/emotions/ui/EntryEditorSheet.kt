@@ -12,22 +12,15 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,17 +33,15 @@ import androidx.compose.ui.unit.dp
 import ru.emotioncontrol.core.emotions.EmotionCatalog
 import ru.emotioncontrol.core.time.RuDates
 import ru.emotioncontrol.core.ui.AppIcon
+import ru.emotioncontrol.core.ui.DateDialog
 import ru.emotioncontrol.core.ui.EmotionPicker
 import ru.emotioncontrol.core.ui.GroupBadge
 import ru.emotioncontrol.core.ui.IntensitySelector
 import ru.emotioncontrol.core.ui.NoteField
 import ru.emotioncontrol.core.ui.SecondaryText
 import ru.emotioncontrol.core.ui.SectionTitle
+import ru.emotioncontrol.core.ui.TimeDialog
 import ru.emotioncontrol.emotions.R
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
 import ru.emotioncontrol.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,38 +119,6 @@ private fun Details(state: EditorState, catalog: EmotionCatalog, viewModel: Entr
         if (state.id != null) TextButton(viewModel::delete) { Text(stringResource(R.string.editor_delete)) }
     }
 
-    if (pickDate) DateDialog(state.shown.toLocalDate(), state.today, { pickDate = false }, viewModel::setDate)
+    if (pickDate) DateDialog(state.shown.toLocalDate(), { pickDate = false }, viewModel::setDate, max = state.today)
     if (pickTime) TimeDialog(state.shown.toLocalTime(), { pickTime = false }, viewModel::setTime)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateDialog(initial: LocalDate, today: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
-    val picker = rememberDatePickerState(
-        initialSelectedDateMillis = initial.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
-        yearRange = 1900..today.year,
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = !utcDate(utcTimeMillis).isAfter(today)
-            override fun isSelectableYear(year: Int) = year <= today.year
-        },
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { TextButton({ onDismiss(); picker.selectedDateMillis?.let { onPick(utcDate(it)) } }) { Text(stringResource(CoreR.string.action_choose)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(CoreR.string.action_cancel)) } },
-    ) { DatePicker(picker) }
-}
-
-private fun utcDate(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onPick: (LocalTime) -> Unit) {
-    val picker = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { TextButton({ onDismiss(); onPick(LocalTime.of(picker.hour, picker.minute)) }) { Text(stringResource(CoreR.string.action_choose)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(CoreR.string.action_cancel)) } },
-        text = { TimeInput(picker) },
-    )
 }
