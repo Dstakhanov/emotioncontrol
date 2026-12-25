@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="month_previous">Предыдущий месяц</string>
+    <string name="month_next">Следующий месяц</string>
+    <string name="open_settings">Настройки</string>
+    <string name="add_entry">Отметить</string>
+    <string name="chart_description">График эмоций за месяц: %1$s. Подробности по дням в календаре ниже</string>
+    <string name="day_description">%1$s, преобладает %2$s, %3$s</string>
+    <string name="day_empty_description">%1$s, нет записей</string>
+    <string name="dominant_joy">радость</string>
+    <string name="dominant_calm">спокойствие</string>
+    <string name="dominant_sad">грусть</string>
+    <string name="dominant_tense">напряжение</string>
+    <string name="day_empty">Нет записей</string>
+    <plurals name="entries">
+        <item quantity="one">%d запись</item>
+        <item quantity="few">%d записи</item>
+        <item quantity="many">%d записей</item>
+        <item quantity="other">%d записи</item>
+    </plurals>
+    <string name="entry_edit_action">Изменить запись</string>
+    <string name="entry_deleted">Запись удалена</string>
+    <string name="undo">Отменить</string>
+    <string name="editor_new">Что вы чувствуете?</string>
+    <string name="editor_edit">Запись</string>
+    <string name="editor_details">Подробнее</string>
+    <string name="editor_details_title">Сила, заметка, время</string>
+    <string name="editor_selected">Выбрано %1$d</string>
+    <string name="editor_nothing_selected">Можно выбрать несколько</string>
+    <string name="editor_change_emotions">Выбрать эмоции</string>
+    <string name="editor_remove_emotion">Убрать: %1$s</string>
+    <string name="editor_note">Заметка</string>
+    <string name="editor_date">Дата: %1$s</string>
+    <string name="editor_time">Время: %1$s</string>
+    <string name="editor_now">сейчас</string>
+    <string name="editor_today">сегодня</string>
+    <string name="editor_future">Это время ещё не наступило</string>
+    <string name="editor_delete">Удалить запись</string>
+</resources>

@@ -1,0 +1,14 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+local.properties
+.DS_Store
+captures/
+# Ключи подписи никогда не попадают в репозиторий
+*.jks
+*.keystore
+*.p12
+keystore.properties
+keystore.base64

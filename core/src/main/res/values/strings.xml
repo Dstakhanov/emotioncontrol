@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_joy">Радость, подъём</string>
+    <string name="group_calm">Спокойствие</string>
+    <string name="group_sad">Грусть, усталость</string>
+    <string name="group_tense">Напряжение</string>
+    <string name="group_joy_short">Радость</string>
+    <string name="group_calm_short">Покой</string>
+    <string name="group_sad_short">Грусть</string>
+    <string name="group_tense_short">Напряжение</string>
+    <string name="action_back">Назад</string>
+    <string name="action_next">Далее</string>
+    <string name="action_skip">Пропустить</string>
+    <string name="action_done">Готово</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_choose">Выбрать</string>
+    <string name="picker_search">Найти эмоцию</string>
+    <string name="picker_clear_search">Очистить поиск</string>
+    <string name="picker_frequent">Частые</string>
+    <string name="picker_nothing_found">Ничего не нашлось</string>
+    <string name="picker_choose_group">Выберите группу или найдите эмоцию по названию</string>
+    <string name="intensity_label">Сила %1$d из 3</string>
+    <string name="step_of">Шаг %1$d из %2$d</string>
+    <string name="delete_confirm_title">Удалить запись?</string>
+    <string name="delete_confirm_text">Вернуть её будет нельзя.</string>
+</resources>

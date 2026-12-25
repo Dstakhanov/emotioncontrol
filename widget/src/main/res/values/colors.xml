@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_background">#F8F8F5</color>
+    <color name="widget_neutral">#E6E9E5</color>
+    <color name="widget_selected">#34403F</color>
+    <color name="widget_joy">#FAC775</color>
+    <color name="widget_calm">#9FE1CB</color>
+    <color name="widget_sad">#85B7EB</color>
+    <color name="widget_tense">#F0997B</color>
+    <color name="widget_empty_day">#80808A88</color>
+</resources>

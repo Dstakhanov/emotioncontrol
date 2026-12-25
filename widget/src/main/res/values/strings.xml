@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name" translatable="false">Emotion Control</string>
+    <string name="widget_description">Отметить эмоцию, не открывая приложение</string>
+    <string name="widget_back">Назад</string>
+    <string name="widget_more">Ещё</string>
+    <string name="widget_undo">Отменить</string>
+    <string name="widget_done">Готово</string>
+    <string name="widget_saved_at">%1$s, %2$s</string>
+    <string name="widget_chart_description">График за последние 14 дней. Открыть приложение</string>
+</resources>
