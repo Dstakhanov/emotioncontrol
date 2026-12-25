@@ -1,4 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="empathy_title">Эмпатия</string>
+
+    <string name="practice_title">Практика дня</string>
+    <string name="practice_replace">Заменить</string>
+    <string name="practice_done">Сделал</string>
+    <string name="practice_note">Заметка, если хочется</string>
+
+    <string name="scenarios_title">Ситуации</string>
+    <string name="scenarios_text">Короткие сцены: что чувствует человек и как ответить</string>
+    <string name="topic_work">Работа и заказчики</string>
+    <string name="topic_family">Семья и пара</string>
+    <string name="topic_friends">Друзья</string>
+    <string name="topic_strangers">Незнакомые люди</string>
+    <string name="scenario_completed">%1$s · пройдено</string>
+    <string name="scenario_feelings">Что человек может чувствовать?</string>
+    <string name="scenario_feelings_hint">Можно выбрать несколько.</string>
+    <string name="scenario_needs">Что ему может быть нужно?</string>
+    <string name="scenario_replies">Как ответить?</string>
+    <string name="scenario_replies_hint">Выберите ответ, и станет видно, как может прозвучать каждый.</string>
+    <string name="scenario_check">Проверить догадку</string>
+    <string name="scenario_likely">Возможно, часто так и бывает</string>
+    <string name="scenario_unlikely">Здесь менее вероятно</string>
+    <string name="scenario_your_choice">Ваш выбор</string>
+    <string name="scenario_fits">Скорее поддержит</string>
+    <string name="scenario_not_fits">Может задеть или закрыть разговор</string>
+    <string name="scenario_reminder">Это только догадка. Лучше проверить её вопросом: люди в одной и той же ситуации чувствуют разное.</string>
+
+    <string name="conversations_title">Разобрать разговор</string>
+    <string name="conversations_text">Вспомнить, что сказал другой и что за этим стояло</string>
+    <string name="conversation_new">Новый разбор</string>
+    <string name="conversations_empty">Здесь появятся разобранные разговоры.</string>
+    <string name="conversation_untitled">Без описания</string>
+    <string name="conversation_edit">Изменить</string>
+    <string name="conversation_person_hint">Можно только инициал.</string>
+    <string name="conversation_checked">Да, проверил</string>
+    <string name="conversation_not_checked">Пока нет</string>
+    <string-array name="conversation_questions">
+        <item>С кем был разговор?</item>
+        <item>Что сказал этот человек?</item>
+        <item>Что он мог чувствовать?</item>
+        <item>Что ему могло быть нужно?</item>
+        <item>Что я ответил?</item>
+        <item>Что я мог бы ответить?</item>
+        <item>Проверил ли я догадку?</item>
+    </string-array>
 </resources>

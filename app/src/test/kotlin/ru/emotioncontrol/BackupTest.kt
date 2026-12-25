@@ -31,6 +31,10 @@ class BackupTest {
     private suspend fun fill() {
         deps.entries().add(mapOf("joy" to 3, "fear" to 1), EntrySource.APP, "Заметка с «кавычками» и \n переносом")
         deps.entries().add(mapOf("calm" to 2), EntrySource.WIDGET)
+        deps.regulation().activateValue("family", "Семья")
+        deps.regulation().saveSituation(deps.regulation().newSituation("s").copy(facts = "Факт", valueId = "family"), listOf("fear"))
+        deps.empathy().ensurePractice(LocalDate.now())
+        deps.empathy().saveResult(deps.empathyContent().scenarios.first(), listOf("resentment"), 0, 0)
     }
 
     @Test
@@ -39,6 +43,8 @@ class BackupTest {
         val before = backup.export()
         entries().forEach { deps.entries().delete(it.entry.id) }
         deps.entries().add(mapOf("shame" to 1), EntrySource.APP)
+        deps.regulation().deleteSituation("s")
+        deps.empathy().setPracticeDone(LocalDate.now(), true)
         backup.import(backup.parse(before), ImportMode.REPLACE)
         assertEquals(sections(before), sections(backup.export()))
     }

@@ -10,6 +10,8 @@ import ru.emotioncontrol.core.AppScope
 import ru.emotioncontrol.core.backup.BackupManager
 import ru.emotioncontrol.core.emotions.EmotionCatalog
 import ru.emotioncontrol.emotions.data.EntryRepository
+import ru.emotioncontrol.empathy.data.EmpathyContent
+import ru.emotioncontrol.empathy.data.EmpathyRepository
 import ru.emotioncontrol.regulation.data.RegulationRepository
 import ru.emotioncontrol.reminders.ReminderScheduler
 import ru.emotioncontrol.settings.SettingsRepository
@@ -24,6 +26,8 @@ interface AppEntryPoint {
     fun reminders(): ReminderScheduler
     fun backup(): BackupManager
     fun regulation(): RegulationRepository
+    fun empathy(): EmpathyRepository
+    fun empathyContent(): EmpathyContent
 
     @AppScope
     fun scope(): CoroutineScope
