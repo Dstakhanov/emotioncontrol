@@ -2,6 +2,7 @@ package ru.emotioncontrol
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -10,14 +11,18 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.emptyFlow
 import ru.emotioncontrol.core.ui.AppIcon
 import ru.emotioncontrol.emotions.EMOTIONS_ROUTE
 import ru.emotioncontrol.emotions.emotionsGraph
@@ -44,7 +49,7 @@ fun AppNavigation() {
         bottomBar = { if (tabs.any { it.route == route }) BottomBar(tabs, route, nav) },
     ) { padding ->
         NavHost(nav, EMOTIONS_ROUTE, Modifier.padding(padding).consumeWindowInsets(padding)) {
-            emotionsGraph()
+            emotionsGraph(onOpenSettings = {}, openEditor = emptyFlow())
             regulationGraph()
             empathyGraph()
         }
@@ -53,20 +58,27 @@ fun AppNavigation() {
 
 @Composable
 private fun BottomBar(tabs: List<Tab>, current: String?, nav: NavHostController) {
-    NavigationBar {
-        tabs.forEach { tab ->
-            NavigationBarItem(
-                selected = tab.route == current,
-                onClick = {
-                    nav.navigate(tab.route) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                icon = { AppIcon(tab.icon, null) },
-                label = { Text(stringResource(tab.title)) },
-            )
-        }
+    // Подписи вкладок короткие и стоят в ряд: крупнее 130 % они уже не помещаются.
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+        NavigationBar { Tabs(tabs, current, nav) }
+    }
+}
+
+@Composable
+private fun RowScope.Tabs(tabs: List<Tab>, current: String?, nav: NavHostController) {
+    tabs.forEach { tab ->
+        NavigationBarItem(
+            selected = tab.route == current,
+            onClick = {
+                nav.navigate(tab.route) {
+                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            },
+            icon = { AppIcon(tab.icon, null) },
+            label = { Text(stringResource(tab.title)) },
+        )
     }
 }

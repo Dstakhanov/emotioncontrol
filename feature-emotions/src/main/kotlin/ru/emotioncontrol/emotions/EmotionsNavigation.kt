@@ -1,12 +1,12 @@
 package ru.emotioncontrol.emotions
 
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import ru.emotioncontrol.core.ui.AppScreen
+import kotlinx.coroutines.flow.Flow
+import ru.emotioncontrol.emotions.ui.MonthScreen
 
 const val EMOTIONS_ROUTE = "emotions"
 
-fun NavGraphBuilder.emotionsGraph() {
-    composable(EMOTIONS_ROUTE) { AppScreen(stringResource(R.string.emotions_title)) {} }
+fun NavGraphBuilder.emotionsGraph(onOpenSettings: () -> Unit, openEditor: Flow<Unit>) {
+    composable(EMOTIONS_ROUTE) { MonthScreen(onOpenSettings, openEditor) }
 }

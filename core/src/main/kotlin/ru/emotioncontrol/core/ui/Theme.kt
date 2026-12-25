@@ -4,10 +4,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -75,6 +79,20 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(16.dp),
 )
 
+/** Длинные слова при крупном шрифте переносятся по слогам, а не обрываются на любой букве. */
+private fun TextStyle.hyphenated() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
+
+private val AppTypography = Typography().run {
+    copy(
+        headlineSmall = headlineSmall.hyphenated(),
+        titleLarge = titleLarge.hyphenated(),
+        titleMedium = titleMedium.hyphenated(),
+        bodyLarge = bodyLarge.hyphenated(),
+        bodyMedium = bodyMedium.hyphenated(),
+        labelLarge = labelLarge.hyphenated(),
+    )
+}
+
 @Composable
 fun isDark(mode: ThemeMode): Boolean = when (mode) {
     ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -84,5 +102,5 @@ fun isDark(mode: ThemeMode): Boolean = when (mode) {
 
 @Composable
 fun EmotionControlTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isDark(mode)) Dark else Light, shapes = AppShapes, content = content)
+    MaterialTheme(colorScheme = if (isDark(mode)) Dark else Light, shapes = AppShapes, typography = AppTypography, content = content)
 }
