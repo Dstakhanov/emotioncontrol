@@ -40,7 +40,7 @@ abstract class AppTestBase {
         }
     }
 
-    protected fun awaitText(text: String) = await { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    protected fun awaitText(text: String, substring: Boolean = false) = await { rule.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
 
     protected fun shot(name: String, root: Int = 0) {
         rule.waitForIdle()

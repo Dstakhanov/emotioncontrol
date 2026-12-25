@@ -10,6 +10,7 @@ import ru.emotioncontrol.core.AppScope
 import ru.emotioncontrol.core.backup.BackupManager
 import ru.emotioncontrol.core.emotions.EmotionCatalog
 import ru.emotioncontrol.emotions.data.EntryRepository
+import ru.emotioncontrol.regulation.data.RegulationRepository
 import ru.emotioncontrol.reminders.ReminderScheduler
 import ru.emotioncontrol.settings.SettingsRepository
 
@@ -22,6 +23,7 @@ interface AppEntryPoint {
     fun settings(): SettingsRepository
     fun reminders(): ReminderScheduler
     fun backup(): BackupManager
+    fun regulation(): RegulationRepository
 
     @AppScope
     fun scope(): CoroutineScope

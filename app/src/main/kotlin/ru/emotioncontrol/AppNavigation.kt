@@ -76,7 +76,7 @@ fun AppNavigation(settings: Settings, openEditor: Flow<Unit>) {
     ) { padding ->
         NavHost(nav, EMOTIONS_ROUTE, Modifier.padding(padding).consumeWindowInsets(padding)) {
             emotionsGraph(onOpenSettings = { nav.navigate(SETTINGS_ROUTE) }, openEditor = editorFlow)
-            regulationGraph()
+            regulationGraph(nav, onOpenCrisis = { nav.navigate(CRISIS_ROUTE) })
             empathyGraph()
             composable(SETTINGS_ROUTE) { SettingsScreen(onBack = { nav.popBackStack() }, onOpenCrisis = { nav.navigate(CRISIS_ROUTE) }) }
             composable(CRISIS_ROUTE) { CrisisScreen(onBack = { nav.popBackStack() }) }

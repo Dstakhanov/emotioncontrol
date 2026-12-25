@@ -1,4 +1,182 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="regulation_title">Управление</string>
+    <string name="help_title">Помочь себе сейчас</string>
+    <string name="help_text">Короткие техники, чтобы стало легче</string>
+    <string name="situations_title">Разобрать ситуацию</string>
+    <string name="situations_text">Семь вопросов о том, что произошло</string>
+    <string name="values_title">Мои ценности</string>
+    <string name="values_text">Что важно и какие шаги к этому ведут</string>
+    <string name="crisis_link">Если сейчас очень тяжело</string>
+
+    <!-- Помочь себе сейчас -->
+    <string name="help_emotion">Что вы сейчас чувствуете?</string>
+    <string name="help_before">Какое сейчас напряжение?</string>
+    <string name="help_after">Какое напряжение теперь?</string>
+    <string name="help_scale_hint">0: совсем спокойно, 10: сильнее не бывает</string>
+    <string name="help_tension">Напряжение</string>
+    <string name="help_choose">Выберите технику</string>
+    <string name="help_finish">Завершить</string>
+    <string name="help_skip_after">Без оценки</string>
+    <plurals name="stats_total">
+        <item quantity="one">Применялась %d раз</item>
+        <item quantity="few">Применялась %d раза</item>
+        <item quantity="many">Применялась %d раз</item>
+        <item quantity="other">Применялась %d раза</item>
+    </plurals>
+    <string name="stats_change">напряжение в среднем %1$s</string>
+    <string name="technique_start">Начать</string>
+    <string name="technique_next">Дальше</string>
+    <string name="technique_complete">Готово. Можно завершить или побыть здесь ещё</string>
+    <string name="time_left">Осталось %1$s</string>
+    <plurals name="minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минуты</item>
+    </plurals>
+
+    <string name="breathing_title">Дыхание</string>
+    <string name="breathing_summary">Вдох 4 секунды, выдох 6 секунд</string>
+    <string name="breathing_in">Вдох</string>
+    <string name="breathing_out">Выдох</string>
+    <string name="breathing_warning">Если закружилась голова, остановитесь и дышите как обычно</string>
+
+    <string name="grounding_title">Заземление 5-4-3-2-1</string>
+    <string name="grounding_summary">Вернуть внимание к тому, что вокруг</string>
+    <string-array name="grounding_steps">
+        <item>Назовите 5 предметов, которые вы видите</item>
+        <item>Назовите 4 ощущения в теле: опора под ногами, ткань одежды, воздух на коже</item>
+        <item>Назовите 3 звука, которые вы слышите</item>
+        <item>Назовите 2 запаха, которые вы чувствуете</item>
+        <item>Назовите 1 вкус, который вы чувствуете</item>
+    </string-array>
+
+    <string name="pause_title">Пауза</string>
+    <string name="pause_summary">Остановиться, прежде чем действовать</string>
+    <string-array name="pause_steps">
+        <item>Остановитесь. Пока ничего не отвечайте и не делайте</item>
+        <item>Сделайте один спокойный вдох и длинный выдох</item>
+        <item>Заметьте, что происходит: в теле, в мыслях, вокруг вас</item>
+        <item>Выберите, что сделать дальше. Можно ничего не делать прямо сейчас</item>
+    </string-array>
+
+    <string name="muscles_title">Расслабление мышц</string>
+    <string name="muscles_summary">Напрячь и отпустить группы мышц по очереди</string>
+    <string name="muscles_warning">Без боли. Пропустите то, что травмировано</string>
+    <string name="muscles_tense">Напрягите</string>
+    <string name="muscles_release">Отпустите</string>
+    <string name="muscles_skip">Пропустить эту группу</string>
+    <string-array name="muscle_groups">
+        <item>Кисти: сожмите кулаки</item>
+        <item>Руки: согните в локтях и напрягите</item>
+        <item>Плечи: поднимите к ушам</item>
+        <item>Лицо: зажмурьтесь и сожмите губы</item>
+        <item>Живот: втяните</item>
+        <item>Бёдра: сожмите колени</item>
+        <item>Голени: потяните носки на себя</item>
+    </string-array>
+
+    <string name="reframe_title">Другой взгляд</string>
+    <string name="reframe_summary">Отделить то, что известно, от того, что додумано</string>
+    <string-array name="reframe_questions">
+        <item>Что я знаю точно?</item>
+        <item>Что я додумал?</item>
+        <item>Что я сказал бы другу в такой ситуации?</item>
+    </string-array>
+    <string name="answers_not_saved">Ответы нужны только сейчас, они не сохраняются.</string>
+
+    <string name="defusion_title">Отделить мысль</string>
+    <string name="defusion_summary">Увидеть мысль как мысль, а не как факт</string>
+    <string name="defusion_think">Я думаю, что…</string>
+    <string name="defusion_notice">Я замечаю мысль, что…</string>
+    <string name="defusion_result">Я замечаю мысль, что %1$s</string>
+    <string name="defusion_hint">Прочитайте вторую фразу медленно, про себя или вслух. Заметьте, меняется ли что-нибудь.</string>
+
+    <!-- Разбор ситуации -->
+    <string name="situation_new">Новый разбор</string>
+    <string name="situation_draft">Черновик</string>
+    <string name="situation_untitled">Без описания</string>
+    <string name="situations_empty">Здесь появятся ваши разборы.</string>
+    <string name="situation_edit">Изменить</string>
+    <string-array name="situation_questions">
+        <item>Что произошло?</item>
+        <item>Что я подумал?</item>
+        <item>Что я почувствовал?</item>
+        <item>Где это было в теле?</item>
+        <item>Что я сделал?</item>
+        <item>Какая моя ценность была задета?</item>
+        <item>Как я хочу поступить в следующий раз?</item>
+    </string-array>
+    <string name="situation_facts_hint">Только факты: что увидела бы камера.</string>
+    <string name="situation_no_values">Список ценностей пока пуст. Его можно заполнить в разделе «Мои ценности», а этот шаг пропустить.</string>
+
+    <!-- Ценности -->
+    <string name="values_active">Сейчас важно</string>
+    <string name="values_none">Выберите до пяти ценностей из списка ниже или добавьте свою.</string>
+    <string name="values_choose">Выбрать</string>
+    <string name="values_earlier">Были в списке раньше</string>
+    <string name="values_full">Выбрано пять. Чтобы добавить другую, уберите одну из списка.</string>
+    <string name="values_custom">Своя ценность</string>
+    <string name="values_add">Добавить</string>
+    <string name="value_meaning">Что это значит для меня?</string>
+    <string name="value_review">Оценка недели</string>
+    <string name="value_review_note">Раз в неделю, если хочется. Повторная оценка на этой неделе заменит прежнюю.</string>
+    <string name="value_importance">Насколько это важно</string>
+    <string name="value_lived">Насколько я жил этим на неделе</string>
+    <string name="value_review_save">Сохранить оценку</string>
+    <string name="value_last_review">Последняя оценка, %1$s</string>
+    <string name="value_history">Насколько я жил этим, по неделям</string>
+    <string name="value_score">%1$s: %2$d из 10</string>
+    <string name="value_steps">Маленькие шаги</string>
+    <string name="value_step_new">Новый шаг</string>
+    <string name="value_step_date">Дата: %1$s</string>
+    <string name="value_step_add_date">Указать дату</string>
+    <string name="value_step_clear_date">Убрать дату</string>
+    <string name="value_step_delete">Удалить шаг: %1$s</string>
+    <string name="value_remove">Убрать из списка</string>
+    <string name="value_remove_title">Убрать «%1$s»?</string>
+    <string name="value_remove_text">Описание, оценки и шаги сохранятся. Ценность можно будет вернуть.</string>
+
+    <!-- Коды и названия идут парами. Коды хранятся в базе и не меняются. -->
+    <string-array name="preset_value_codes" translatable="false">
+        <item>family</item>
+        <item>friendship</item>
+        <item>love</item>
+        <item>health</item>
+        <item>freedom</item>
+        <item>honesty</item>
+        <item>growth</item>
+        <item>mastery</item>
+        <item>creativity</item>
+        <item>care</item>
+        <item>justice</item>
+        <item>safety</item>
+        <item>adventure</item>
+        <item>contribution</item>
+        <item>calm</item>
+        <item>faith</item>
+        <item>respect</item>
+        <item>prosperity</item>
+    </string-array>
+    <string-array name="preset_value_titles">
+        <item>Семья</item>
+        <item>Дружба</item>
+        <item>Любовь</item>
+        <item>Здоровье</item>
+        <item>Свобода</item>
+        <item>Честность</item>
+        <item>Развитие</item>
+        <item>Мастерство</item>
+        <item>Творчество</item>
+        <item>Забота</item>
+        <item>Справедливость</item>
+        <item>Безопасность</item>
+        <item>Приключения</item>
+        <item>Польза людям</item>
+        <item>Спокойствие</item>
+        <item>Вера</item>
+        <item>Уважение</item>
+        <item>Достаток</item>
+    </string-array>
 </resources>
