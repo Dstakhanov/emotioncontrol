@@ -57,7 +57,7 @@ fun AppIcon(@DrawableRes id: Int, description: String?, modifier: Modifier = Mod
 
 /** Значок группы в цветном кружке. Рядом обязательно должен быть текст, поэтому сам значок для TalkBack не описан. */
 @Composable
-fun GroupBadge(group: EmotionGroup, size: Dp = 24.dp, modifier: Modifier = Modifier) {
+fun GroupBadge(group: EmotionGroup, modifier: Modifier = Modifier, size: Dp = 24.dp) {
     Box(modifier.size(size).background(group.color, CircleShape), contentAlignment = Alignment.Center) {
         Icon(painterResource(group.icon), null, Modifier.size(size * 0.64f), group.contentColor)
     }

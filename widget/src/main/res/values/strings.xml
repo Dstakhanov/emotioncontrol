@@ -4,7 +4,6 @@
     <string name="widget_description">Отметить эмоцию, не открывая приложение</string>
     <string name="widget_back">Назад</string>
     <string name="widget_more">Ещё</string>
-    <string name="widget_next">Дальше</string>
     <string name="widget_undo">Отменить</string>
     <string name="widget_done">Готово</string>
     <string name="widget_saved_at">%1$s, %2$s</string>

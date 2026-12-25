@@ -2,9 +2,7 @@
 <resources>
     <color name="widget_background">#F8F8F5</color>
     <color name="widget_neutral">#E6E9E5</color>
-    <color name="widget_text">#1C2120</color>
     <color name="widget_selected">#34403F</color>
-    <color name="widget_selected_text">#FFFFFF</color>
     <color name="widget_joy">#FAC775</color>
     <color name="widget_calm">#9FE1CB</color>
     <color name="widget_sad">#85B7EB</color>

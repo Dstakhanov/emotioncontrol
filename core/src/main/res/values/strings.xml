@@ -15,7 +15,6 @@
     <string name="action_save">Сохранить</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_delete">Удалить</string>
-    <string name="action_close">Закрыть</string>
     <string name="action_choose">Выбрать</string>
     <string name="picker_search">Найти эмоцию</string>
     <string name="picker_clear_search">Очистить поиск</string>

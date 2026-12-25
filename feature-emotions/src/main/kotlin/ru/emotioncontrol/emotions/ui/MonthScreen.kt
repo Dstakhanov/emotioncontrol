@@ -129,7 +129,7 @@ private fun Legend() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         EmotionGroup.entries.forEach {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                GroupBadge(it, 20.dp)
+                GroupBadge(it, size = 20.dp)
                 Text(stringResource(it.title), style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -160,7 +160,7 @@ private fun EntryRow(entry: Entry, catalog: EmotionCatalog, onClick: () -> Unit)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 entry.emotions.mapNotNull { row -> catalog.find(row.code)?.let { it to row.intensity } }.sortedBy { it.first.sortOrder }.forEach { (emotion, intensity) ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        GroupBadge(emotion.group, 20.dp)
+                        GroupBadge(emotion.group, size = 20.dp)
                         Text(emotion.title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge)
                         IntensityDots(intensity)
                     }

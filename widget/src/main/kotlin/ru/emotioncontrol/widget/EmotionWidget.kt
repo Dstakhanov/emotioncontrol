@@ -36,6 +36,7 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.color.ColorProvider as dayNight
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -304,7 +305,7 @@ private fun RowScope.Intensities(saved: SavedEntry) {
         val selected = level == saved.intensity
         val description = text(CoreR.string.intensity_label, level)
         Cell(if (selected) R.drawable.widget_shape_selected else R.drawable.widget_shape_neutral, description, run(WidgetAction.SetIntensity(saved.entryId, level))) {
-            Text("$level", style = TextStyle(ColorProvider(if (selected) R.color.widget_selected_text else R.color.widget_text), shortText(16), FontWeight.Medium))
+            Text("$level", style = TextStyle(if (selected) selectedTextColor else textColor, shortText(16), FontWeight.Medium))
         }
     }
 }
@@ -333,7 +334,8 @@ private fun Label(label: FittedLabel, size: Int, color: ColorProvider) {
     Text(label.text, style = TextStyle(color, LocalContext.current.dpToSp(size.toFloat()), FontWeight.Medium, textAlign = TextAlign.Center), maxLines = label.lines)
 }
 
-private val textColor = ColorProvider(R.color.widget_text)
+private val textColor = dayNight(day = Color(0xFF1C2120), night = Color(0xFFE3E7E5))
+private val selectedTextColor = dayNight(day = Color.White, night = Color(0xFF1F2726))
 
 private val EmotionGroup.onColor: ColorProvider get() = ColorProvider(Color(content))
 
