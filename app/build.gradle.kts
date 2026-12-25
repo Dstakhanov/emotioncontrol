@@ -59,5 +59,6 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.androidx.glance.appwidget)
     debugImplementation(libs.compose.ui.test.manifest)
 }
