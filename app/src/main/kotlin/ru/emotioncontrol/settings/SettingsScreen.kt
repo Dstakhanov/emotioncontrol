@@ -1,6 +1,11 @@
 package ru.emotioncontrol.settings
 
 import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -35,8 +41,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.content.IntentCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import ru.emotioncontrol.R
 import ru.emotioncontrol.core.backup.ImportMode
 import ru.emotioncontrol.core.time.RuDates
@@ -152,11 +161,51 @@ private fun RemindersCard(settings: Settings, viewModel: SettingsViewModel) {
             if (settings.reminderTimes.size < Settings.MAX_REMINDERS) {
                 TextButton({ adding = true }) { Text(stringResource(R.string.settings_reminder_add)) }
             }
+            SoundRow(settings.reminderSound, viewModel::setReminderSound)
             SecondaryText(stringResource(R.string.settings_reminders_note))
         }
     }
     editing?.let { time -> TimeDialog(time, { editing = null }, { viewModel.changeReminder(time, it) }) }
     if (adding) TimeDialog(LocalTime.NOON, { adding = false }, { viewModel.changeReminder(null, it) })
+}
+
+/** Звук выбирается в системном списке, там же его можно прослушать. */
+@Composable
+private fun SoundRow(sound: ReminderSound, onPick: (Uri?) -> Unit) {
+    val context = LocalContext.current
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        if (result.resultCode == Activity.RESULT_OK && data != null) {
+            onPick(IntentCompat.getParcelableExtra(data, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java))
+        }
+    }
+    val silent = stringResource(R.string.settings_sound_silent)
+    val standard = stringResource(R.string.settings_sound_default)
+    val title by produceState("", sound) {
+        value = when (sound) {
+            ReminderSound.Silent -> silent
+            ReminderSound.Default -> standard
+            is ReminderSound.Custom -> withContext(Dispatchers.IO) { RingtoneManager.getRingtone(context, sound.uri)?.getTitle(context) } ?: standard
+        }
+    }
+    val pickerTitle = stringResource(R.string.settings_sound)
+    OutlinedButton(
+        {
+            val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM or RingtoneManager.TYPE_NOTIFICATION)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, pickerTitle)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, ReminderSound.Default.uri)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, sound.uri)
+            try {
+                pick.launch(intent)
+            } catch (_: ActivityNotFoundException) {
+                // На телефоне нет системного списка звуков: остаётся текущий.
+            }
+        },
+        shape = MaterialTheme.shapes.medium,
+    ) { Text(stringResource(R.string.settings_sound_value, title)) }
 }
 
 @Composable

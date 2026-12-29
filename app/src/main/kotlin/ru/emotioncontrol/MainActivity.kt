@@ -12,12 +12,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import ru.emotioncontrol.core.time.RuDates
 import ru.emotioncontrol.core.ui.EmotionControlTheme
 import ru.emotioncontrol.core.ui.isDark
+import ru.emotioncontrol.reminders.ReminderScheduler
 import ru.emotioncontrol.settings.SettingsRepository
 import javax.inject.Inject
 
@@ -25,6 +28,9 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var settings: SettingsRepository
+
+    @Inject
+    lateinit var reminders: ReminderScheduler
 
     private val openEditor = Channel<Unit>(Channel.CONFLATED)
     private val openEditorFlow = openEditor.receiveAsFlow()
@@ -38,7 +44,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+            // Принудительная остановка приложения снимает будильник, поэтому при открытии он ставится снова.
+            lifecycleScope.launch { reminders.apply(settings.current()) }
+        }
         setContent {
             // Пока настройки читаются, видно только фон: так тема не мигает при запуске.
             val current by settings.settings.collectAsStateWithLifecycle(null)
