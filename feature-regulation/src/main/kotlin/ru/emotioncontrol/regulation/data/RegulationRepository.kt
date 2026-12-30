@@ -19,7 +19,6 @@ import ru.emotioncontrol.core.backup.SectionBackup
 import ru.emotioncontrol.core.backup.checkBackup
 import ru.emotioncontrol.core.backup.checkUnique
 import ru.emotioncontrol.core.backup.parseBackupDate
-import ru.emotioncontrol.core.emotions.EmotionCatalog
 import ru.emotioncontrol.core.time.AppClock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -98,14 +97,14 @@ class RegulationRepository @Inject constructor(private val db: RegulationDatabas
     }
 }
 
-class RegulationBackup @Inject constructor(private val db: RegulationDatabase, private val catalog: EmotionCatalog) : SectionBackup {
+class RegulationBackup @Inject constructor(private val db: RegulationDatabase) : SectionBackup {
     override val key = "regulation"
 
     override suspend fun export(): JsonElement = BackupJson.encodeToJsonElement(RegulationData.serializer(), db.dao().exportAll())
 
-    override fun parse(data: JsonElement): ParsedSection {
+    override fun parse(data: JsonElement, emotions: Set<String>): ParsedSection {
         val parsed = BackupJson.decodeFromJsonElement(RegulationData.serializer(), data)
-        validate(parsed)
+        validate(parsed, emotions)
         return ParsedSection { mode ->
             when (mode) {
                 ImportMode.REPLACE -> db.dao().replaceAll(parsed)
@@ -114,7 +113,7 @@ class RegulationBackup @Inject constructor(private val db: RegulationDatabase, p
         }
     }
 
-    private fun validate(data: RegulationData) {
+    private fun validate(data: RegulationData, emotions: Set<String>) {
         checkUnique(data.sessions.map { it.id }, "техники")
         checkUnique(data.situation.map { it.id }, "ситуации")
         checkUnique(data.situationEmotions, "эмоции ситуаций")
@@ -130,7 +129,7 @@ class RegulationBackup @Inject constructor(private val db: RegulationDatabase, p
         checkBackup(data.reviews.all { it.valueId in values } && data.steps.all { it.valueId in values }) { "Оценка или шаг без ценности" }
 
         val codes = data.situationEmotions.map { it.code } + data.sessions.mapNotNull { it.emotionCode }
-        codes.forEach { checkBackup(catalog.find(it) != null) { "Неизвестная эмоция $it" } }
+        codes.forEach { checkBackup(it in emotions) { "Неизвестная эмоция $it" } }
         data.sessions.forEach { checkBackup((it.before ?: 0) in 0..10 && (it.after ?: 0) in 0..10 && it.durationSec >= 0) { "Неверная оценка техники" } }
         data.reviews.forEach { checkBackup(it.importance in 1..10 && it.lived in 1..10) { "Неверная оценка ценности" } }
         (data.situation.map { it.localDate } + data.reviews.map { it.localDate } + data.steps.mapNotNull { it.dueDate }).forEach(::parseBackupDate)

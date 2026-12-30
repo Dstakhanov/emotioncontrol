@@ -13,6 +13,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import ru.emotioncontrol.core.emotions.CustomEmotion
+import ru.emotioncontrol.core.emotions.EmotionCatalog
 import ru.emotioncontrol.core.time.AppClock
 import java.io.File
 import java.time.format.DateTimeFormatter
@@ -22,18 +24,25 @@ private data class BackupFile(
     val format: String,
     val version: Int,
     @SerialName("exported_at") val exportedAt: String,
+    /** В файлах версии 1 этого поля нет: своих эмоций тогда не было. */
+    @SerialName("custom_emotions") val customEmotions: List<CustomEmotion> = emptyList(),
     val sections: Map<String, JsonElement>,
 )
 
 /** Проверенный файл. Получить его можно только через [BackupManager.parse]. */
-class ParsedBackup internal constructor(internal val sections: List<ParsedSection>)
+class ParsedBackup internal constructor(internal val customEmotions: List<CustomEmotion>, internal val sections: List<ParsedSection>)
 
 /**
  * Собирает разделы в один файл и восстанавливает их. Базы разделов отдельные, общей транзакции нет,
  * поэтому перед импортом делается внутренняя копия [snapshot]. Она возвращается при ошибке в любом разделе,
  * а если приложение закрылось посреди импорта, то при следующем запуске.
  */
-class BackupManager(sections: Collection<SectionBackup>, private val snapshot: File, private val clock: AppClock) {
+class BackupManager(
+    sections: Collection<SectionBackup>,
+    private val catalog: EmotionCatalog,
+    private val snapshot: File,
+    private val clock: AppClock,
+) {
     private val sections = sections.sortedBy { it.key }
     private val mutex = Mutex()
 
@@ -41,7 +50,7 @@ class BackupManager(sections: Collection<SectionBackup>, private val snapshot: F
         BackupJson.encodeToString(
             BackupFile.serializer(),
             BackupFile(
-                FORMAT, VERSION, clock.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+                FORMAT, VERSION, clock.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME), catalog.custom,
                 sections.associate { it.key to it.export() },
             ),
         )
@@ -58,12 +67,14 @@ class BackupManager(sections: Collection<SectionBackup>, private val snapshot: F
         }
         val version = (root["version"] as? JsonPrimitive)?.intOrNull ?: damaged("Нет версии")
         if (version > VERSION) throw BackupException(BackupException.Reason.NEWER_VERSION, "Версия $version")
-        checkBackup(version == VERSION) { "Неизвестная версия $version" }
+        checkBackup(version in 1..VERSION) { "Неизвестная версия $version" }
         try {
             val file = BackupJson.decodeFromJsonElement(BackupFile.serializer(), root)
             val expected = sections.map { it.key }.toSet()
             checkBackup(file.sections.keys == expected) { "Разделы ${file.sections.keys}, ожидались $expected" }
-            ParsedBackup(sections.map { it.parse(file.sections.getValue(it.key)) })
+            validate(file.customEmotions)
+            val codes = catalog.builtInCodes + file.customEmotions.map { it.code }
+            ParsedBackup(file.customEmotions, sections.map { it.parse(file.sections.getValue(it.key), codes) })
         } catch (e: IllegalArgumentException) {
             // SerializationException тоже сюда: не те поля или типы.
             damaged(e.message.orEmpty())
@@ -75,7 +86,7 @@ class BackupManager(sections: Collection<SectionBackup>, private val snapshot: F
         mutex.withLock {
             saveSnapshot(export())
             try {
-                backup.sections.forEach { it.apply(mode) }
+                apply(backup, mode)
             } catch (e: Throwable) {
                 restoreSnapshot()
                 throw e
@@ -101,8 +112,24 @@ class BackupManager(sections: Collection<SectionBackup>, private val snapshot: F
         }
     }
 
+    private suspend fun apply(backup: ParsedBackup, mode: ImportMode) {
+        // Эмоции появляются раньше записей, а лишние уходят позже них: запись не остаётся без своей эмоции.
+        catalog.updateCustom { current ->
+            (if (mode == ImportMode.REPLACE) backup.customEmotions + current else current + backup.customEmotions).distinctBy { it.code }
+        }
+        backup.sections.forEach { it.apply(mode) }
+        if (mode == ImportMode.REPLACE) catalog.updateCustom { backup.customEmotions }
+    }
+
+    private fun validate(emotions: List<CustomEmotion>) {
+        checkUnique(emotions.map { it.code }, "свои эмоции")
+        emotions.forEach {
+            checkBackup(it.code.startsWith(EmotionCatalog.CUSTOM_PREFIX) && EmotionCatalog.isValidTitle(it.title)) { "Неверная своя эмоция ${it.code}" }
+        }
+    }
+
     private suspend fun restoreSnapshot() {
-        parse(snapshot.readText()).sections.forEach { it.apply(ImportMode.REPLACE) }
+        apply(parse(snapshot.readText()), ImportMode.REPLACE)
         snapshot.delete()
     }
 
@@ -118,6 +145,6 @@ class BackupManager(sections: Collection<SectionBackup>, private val snapshot: F
 
     companion object {
         const val FORMAT = "emotioncontrol-backup"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

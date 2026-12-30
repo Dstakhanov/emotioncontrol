@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +48,8 @@ fun EmotionPicker(
 ) {
     var group by rememberSaveable { mutableStateOf<EmotionGroup?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    val found = remember(query) { catalog.search(query) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    val found = remember(query, catalog.active) { catalog.search(query) }
 
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "groups") { GroupButtons(group) { group = it; query = "" } }
@@ -62,6 +64,12 @@ fun EmotionPicker(
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
             )
+        }
+        item(key = "new") {
+            TextButton({ creating = true }) {
+                AppIcon(R.drawable.ic_add, null, Modifier.size(20.dp))
+                Text(stringResource(R.string.picker_new), Modifier.padding(start = 8.dp))
+            }
         }
         val current = group
         if (query.isNotBlank()) {
@@ -84,13 +92,27 @@ fun EmotionPicker(
             }
         }
     }
+
+    if (creating) {
+        NewEmotionDialog(catalog, group, query, onDismiss = { creating = false }) { emotion ->
+            creating = false
+            // Показываем группу эмоции, чтобы было видно, куда она попала и что уже отмечена.
+            group = emotion.group
+            query = ""
+            if (emotion.code !in selected) onToggle(emotion)
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GroupButtons(selected: EmotionGroup?, onSelect: (EmotionGroup) -> Unit) {
+internal fun GroupButtons(
+    selected: EmotionGroup?,
     // При крупном шрифте четыре кнопки в ряд не помещаются.
-    val perRow = if (LocalDensity.current.fontScale > 1.15f) 2 else 4
+    perRow: Int = if (LocalDensity.current.fontScale > 1.15f) 2 else 4,
+    enabled: Boolean = true,
+    onSelect: (EmotionGroup) -> Unit,
+) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -101,6 +123,7 @@ private fun GroupButtons(selected: EmotionGroup?, onSelect: (EmotionGroup) -> Un
             Surface(
                 selected = group == selected,
                 onClick = { onSelect(group) },
+                enabled = enabled,
                 modifier = Modifier.weight(1f).heightIn(min = 72.dp),
                 shape = MaterialTheme.shapes.medium,
                 color = group.color,
@@ -128,4 +151,4 @@ fun EmotionChip(emotion: Emotion, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun EmotionRow(emotion: Emotion, selected: Boolean, onClick: () -> Unit) =
-    ChoiceItem(emotion.title, selected, onClick, supporting = emotion.hint)
+    ChoiceItem(emotion.title, selected, onClick, supporting = emotion.hint.ifEmpty { null })

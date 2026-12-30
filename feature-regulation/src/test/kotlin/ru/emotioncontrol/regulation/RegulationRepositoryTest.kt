@@ -31,10 +31,11 @@ class RegulationRepositoryTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private var now = ZonedDateTime.parse("2026-12-21T10:00:00+03:00") // понедельник
     private val catalog = context.resources.openRawResource(ru.emotioncontrol.core.R.raw.emotions).use { EmotionCatalog.parse(it.readBytes().decodeToString()) }
+    private val codes = catalog.all.map { it.code }.toSet()
     private val databases = mutableListOf<RegulationDatabase>()
     private val db = newDb()
     private val repository = RegulationRepository(db, AppClock { now })
-    private val backup = RegulationBackup(db, catalog)
+    private val backup = RegulationBackup(db)
 
     private fun newDb() = Room.inMemoryDatabaseBuilder(context, RegulationDatabase::class.java).build().also { databases += it }
 
@@ -106,14 +107,14 @@ class RegulationRepositoryTest {
     fun `экспорт и импорт возвращают те же данные, объединение не создаёт дублей`() = runBlocking {
         fill()
         val data = backup.export()
-        backup.parse(data).apply(ImportMode.MERGE)
+        backup.parse(data, codes).apply(ImportMode.MERGE)
         assertEquals(data, backup.export())
-        val other = RegulationBackup(newDb(), catalog)
-        other.parse(data).apply(ImportMode.MERGE)
+        val other = RegulationBackup(newDb())
+        other.parse(data, codes).apply(ImportMode.MERGE)
         assertEquals(data, other.export())
         repository.deleteSituation("s1")
         repository.activateValue("love", "Любовь")
-        backup.parse(data).apply(ImportMode.REPLACE)
+        backup.parse(data, codes).apply(ImportMode.REPLACE)
         assertEquals(data, backup.export())
     }
 
@@ -124,7 +125,7 @@ class RegulationRepositoryTest {
         val otherDb = newDb()
         val other = RegulationRepository(otherDb, AppClock { now })
         repeat(4) { other.activateValue("v$it", "$it") }
-        RegulationBackup(otherDb, catalog).parse(data).apply(ImportMode.MERGE)
+        RegulationBackup(otherDb).parse(data, codes).apply(ImportMode.MERGE)
         val values = other.values.first()
         assertEquals(6, values.size)
         assertEquals(5, values.count { it.isActive })
@@ -144,7 +145,7 @@ class RegulationRepositoryTest {
         )
         broken.forEach {
             assertFalse(it == good)
-            val error = runCatching { backup.parse(Json.parseToJsonElement(it)) }.exceptionOrNull()
+            val error = runCatching { backup.parse(Json.parseToJsonElement(it), codes) }.exceptionOrNull()
             assertTrue("$error", error is BackupException || error is IllegalArgumentException)
         }
     }

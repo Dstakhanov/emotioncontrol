@@ -20,7 +20,6 @@ import ru.emotioncontrol.core.backup.SectionBackup
 import ru.emotioncontrol.core.backup.checkBackup
 import ru.emotioncontrol.core.backup.checkUnique
 import ru.emotioncontrol.core.backup.parseBackupDate
-import ru.emotioncontrol.core.emotions.EmotionCatalog
 import ru.emotioncontrol.core.time.AppClock
 import ru.emotioncontrol.empathy.R
 import java.time.LocalDate
@@ -77,15 +76,14 @@ class EmpathyRepository @Inject constructor(private val db: EmpathyDatabase, pri
 class EmpathyBackup @Inject constructor(
     private val db: EmpathyDatabase,
     private val content: EmpathyContent,
-    private val catalog: EmotionCatalog,
 ) : SectionBackup {
     override val key = "empathy"
 
     override suspend fun export(): JsonElement = BackupJson.encodeToJsonElement(EmpathyData.serializer(), db.dao().exportAll())
 
-    override fun parse(data: JsonElement): ParsedSection {
+    override fun parse(data: JsonElement, emotions: Set<String>): ParsedSection {
         val parsed = BackupJson.decodeFromJsonElement(EmpathyData.serializer(), data)
-        validate(parsed)
+        validate(parsed, emotions)
         return ParsedSection { mode ->
             when (mode) {
                 ImportMode.REPLACE -> db.dao().replaceAll(parsed)
@@ -94,7 +92,7 @@ class EmpathyBackup @Inject constructor(
         }
     }
 
-    private fun validate(data: EmpathyData) {
+    private fun validate(data: EmpathyData, emotions: Set<String>) {
         checkUnique(data.results.map { it.id }, "ситуации")
         checkUnique(data.practices.map { it.localDate }, "дни практики")
         checkUnique(data.conversations.map { it.id }, "разговоры")
@@ -102,7 +100,7 @@ class EmpathyBackup @Inject constructor(
             val scenario = content.scenario(result.scenarioId)
             checkBackup(scenario != null) { "Неизвестная ситуация ${result.scenarioId}" }
             checkBackup(result.needIndex in scenario!!.needs.indices && result.replyIndex in scenario.replies.indices) { "Неверный вариант в ${result.id}" }
-            checkBackup(result.feelings.all { catalog.find(it) != null }) { "Неизвестная эмоция в ${result.id}" }
+            checkBackup(emotions.containsAll(result.feelings)) { "Неизвестная эмоция в ${result.id}" }
         }
         data.practices.forEach {
             parseBackupDate(it.localDate)

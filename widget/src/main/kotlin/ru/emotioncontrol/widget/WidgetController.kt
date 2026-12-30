@@ -17,9 +17,10 @@ class WidgetController @Inject constructor(
 ) {
     suspend fun handle(state: WidgetState, action: WidgetAction): WidgetState = when (action) {
         is WidgetAction.OpenGroup -> state.copy(screen = WidgetScreen.EMOTIONS, group = action.group, family = null, page = 0, saved = null)
-        WidgetAction.ShowFamilies -> if (state.group == null) state.home() else state.copy(screen = WidgetScreen.FAMILIES)
-        is WidgetAction.OpenFamily -> state.copy(screen = WidgetScreen.FAMILY, family = action.family)
+        WidgetAction.ShowFamilies -> if (state.group == null) state.home() else state.copy(screen = WidgetScreen.FAMILIES, page = 0)
+        is WidgetAction.OpenFamily -> state.copy(screen = WidgetScreen.FAMILY, family = action.family, page = 0)
         WidgetAction.NextPage -> state.copy(page = state.group?.let { (state.page + 1) % pageCount(it) } ?: 0)
+        is WidgetAction.OpenPage -> state.copy(page = action.page)
         is WidgetAction.Pick -> pick(state, action.code)
         is WidgetAction.SetIntensity -> setIntensity(state, action)
         is WidgetAction.Undo -> {
@@ -27,8 +28,8 @@ class WidgetController @Inject constructor(
             if (state.saved?.entryId == action.entryId) state.home() else state
         }
         WidgetAction.Back -> when (state.screen) {
-            WidgetScreen.FAMILY -> state.copy(screen = WidgetScreen.FAMILIES, family = null)
-            WidgetScreen.FAMILIES -> state.copy(screen = WidgetScreen.EMOTIONS)
+            WidgetScreen.FAMILY -> state.copy(screen = WidgetScreen.FAMILIES, family = null, page = 0)
+            WidgetScreen.FAMILIES -> state.copy(screen = WidgetScreen.EMOTIONS, page = 0)
             else -> state.home()
         }
         WidgetAction.Done -> state.home()

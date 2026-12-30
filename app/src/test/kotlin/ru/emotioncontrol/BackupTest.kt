@@ -1,5 +1,6 @@
 package ru.emotioncontrol
 
+import ru.emotioncontrol.core.emotions.EmotionGroup
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.first
@@ -88,5 +89,23 @@ class BackupTest {
             assertTrue("$error", error is BackupException && error.reason == BackupException.Reason.DAMAGED)
         }
         assertEquals(sections(good), sections(backup.export()))
+    }
+
+    @Test
+    fun `своя эмоция переезжает вместе с записями всех разделов`() = runBlocking {
+        val code = deps.catalog().add("Лёгкий азарт", EmotionGroup.JOY).code
+        deps.entries().add(mapOf(code to 3), EntrySource.APP)
+        deps.regulation().saveSituation(deps.regulation().newSituation("s").copy(facts = "Факт"), listOf(code))
+        val before = backup.export()
+        // Новый телефон: эмоции ещё нет.
+        entries().forEach { deps.entries().delete(it.entry.id) }
+        deps.regulation().deleteSituation("s")
+        deps.catalog().updateCustom { emptyList() }
+        backup.import(backup.parse(before), ImportMode.MERGE)
+        assertEquals("Лёгкий азарт", deps.catalog().find(code)?.title)
+        assertEquals(sections(before), sections(backup.export()))
+        // Без описания эмоции файл неполный.
+        val broken = before.replace(Regex("\"custom_emotions\":\\[.*?]"), "\"custom_emotions\":[]")
+        assertTrue(runCatching { backup.parse(broken) }.exceptionOrNull() is BackupException)
     }
 }

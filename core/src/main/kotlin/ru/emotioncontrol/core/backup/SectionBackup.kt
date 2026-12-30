@@ -19,8 +19,11 @@ interface SectionBackup {
 
     suspend fun export(): JsonElement
 
-    /** Полностью проверяет данные, ничего не меняя. При ошибке бросает [BackupException]. */
-    fun parse(data: JsonElement): ParsedSection
+    /**
+     * Полностью проверяет данные, ничего не меняя. При ошибке бросает [BackupException].
+     * [emotions]: допустимые коды, то есть встроенный справочник и свои эмоции из этого же файла.
+     */
+    fun parse(data: JsonElement, emotions: Set<String>): ParsedSection
 }
 
 /** Проверенные данные раздела, готовые к записи одной транзакцией. */
