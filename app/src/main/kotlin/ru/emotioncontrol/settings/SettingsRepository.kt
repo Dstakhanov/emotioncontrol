@@ -1,6 +1,8 @@
 package ru.emotioncontrol.settings
 
 import android.content.Context
+import android.net.Uri
+import androidx.core.net.toUri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -15,6 +17,23 @@ import ru.emotioncontrol.core.ui.ThemeMode
 import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
+import android.provider.Settings as AndroidSettings
+
+/** Звук напоминания. Хранится строкой: нет значения, пустая строка или адрес звука. */
+sealed interface ReminderSound {
+    val uri: Uri?
+
+    /** Звук будильника, выбранный в настройках телефона. */
+    data object Default : ReminderSound {
+        override val uri: Uri = AndroidSettings.System.DEFAULT_ALARM_ALERT_URI
+    }
+
+    data object Silent : ReminderSound {
+        override val uri: Uri? = null
+    }
+
+    data class Custom(override val uri: Uri) : ReminderSound
+}
 
 data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -23,6 +42,7 @@ data class Settings(
     val remindersEnabled: Boolean = false,
     /** От одного до трёх разных значений по возрастанию. */
     val reminderTimes: List<LocalTime> = listOf(LocalTime.of(20, 0)),
+    val reminderSound: ReminderSound = ReminderSound.Default,
     /** Время последнего экспорта, мс. */
     val lastExport: Long? = null,
     val contactPhone: String = "",
@@ -47,6 +67,9 @@ class SettingsRepository @Inject constructor(@param:ApplicationContext private v
     suspend fun setLastExport(value: Long) = edit(LAST_EXPORT, value)
     suspend fun setContactPhone(value: String) = edit(CONTACT, value)
 
+    /** [uri] = null: без звука. */
+    suspend fun setReminderSound(uri: Uri?) = edit(REMINDER_SOUND, uri?.toString().orEmpty())
+
     suspend fun setReminderTimes(times: List<LocalTime>) {
         val clean = times.distinct().sorted().take(Settings.MAX_REMINDERS)
         if (clean.isNotEmpty()) edit(REMINDER_TIMES, clean.joinToString(","))
@@ -64,6 +87,11 @@ class SettingsRepository @Inject constructor(@param:ApplicationContext private v
             showEmpathy = this[SHOW_EMPATHY] ?: default.showEmpathy,
             remindersEnabled = this[REMINDERS] ?: default.remindersEnabled,
             reminderTimes = this[REMINDER_TIMES]?.split(",")?.map(LocalTime::parse) ?: default.reminderTimes,
+            reminderSound = when (val sound = this[REMINDER_SOUND]) {
+                null, ReminderSound.Default.uri.toString() -> ReminderSound.Default
+                "" -> ReminderSound.Silent
+                else -> ReminderSound.Custom(sound.toUri())
+            },
             lastExport = this[LAST_EXPORT],
             contactPhone = this[CONTACT].orEmpty(),
         )
@@ -75,6 +103,7 @@ class SettingsRepository @Inject constructor(@param:ApplicationContext private v
         val SHOW_EMPATHY = booleanPreferencesKey("show_empathy")
         val REMINDERS = booleanPreferencesKey("reminders")
         val REMINDER_TIMES = stringPreferencesKey("reminder_times")
+        val REMINDER_SOUND = stringPreferencesKey("reminder_sound")
         val LAST_EXPORT = longPreferencesKey("last_export")
         val CONTACT = stringPreferencesKey("contact_phone")
     }

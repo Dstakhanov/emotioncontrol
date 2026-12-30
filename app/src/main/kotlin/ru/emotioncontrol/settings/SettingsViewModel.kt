@@ -76,6 +76,9 @@ class SettingsViewModel @Inject constructor(
         reminders.apply(repository.current())
     }
 
+    /** Звук читается в момент напоминания, перестраивать расписание не нужно. */
+    fun setReminderSound(uri: Uri?) = launch { repository.setReminderSound(uri) }
+
     fun export(uri: Uri) = work(R.string.export_failed) {
         val text = backup.export()
         withContext(Dispatchers.IO) {

@@ -1,10 +1,14 @@
 package ru.emotioncontrol
 
 import android.Manifest
+import android.app.Activity
+import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -13,19 +17,17 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.work.ListenableWorker
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
-import androidx.work.testing.TestListenableWorkerBuilder
-import androidx.work.testing.WorkManagerTestInitHelper
-import androidx.work.workDataOf
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import ru.emotioncontrol.reminders.Notifications
+import ru.emotioncontrol.reminders.ReminderReceiver
 import ru.emotioncontrol.reminders.ReminderScheduler
-import ru.emotioncontrol.reminders.ReminderWorker
+import ru.emotioncontrol.reminders.ReminderTimeReceiver
+import ru.emotioncontrol.settings.ReminderSound
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
@@ -38,7 +40,22 @@ class SettingsTest : AppTestBase() {
         awaitText("Тема")
     }
 
-    private fun planned() = WorkManager.getInstance(app).getWorkInfosByTag(ReminderScheduler.TAG).get().count { it.state == WorkInfo.State.ENQUEUED }
+    private val alarms = app.getSystemService(AlarmManager::class.java)
+    private val manager = app.getSystemService(NotificationManager::class.java)
+
+    /** Хранилище настроек живёт дольше одного теста. */
+    @After
+    fun reset() = runBlocking {
+        access.settings().setRemindersEnabled(false)
+        access.settings().setReminderSound(ReminderSound.Default.uri)
+    }
+
+    private fun reminderAlarms() = shadowOf(alarms).scheduledAlarms.filter {
+        shadowOf(it.operation).savedIntent.component?.className == ReminderReceiver::class.java.name
+    }
+
+    private fun planned() = reminderAlarms().size
+    private fun notifications() = shadowOf(manager).allNotifications
 
     @Test
     fun `скрытие обоих разделов убирает навигацию, данные остаются`() {
@@ -58,25 +75,55 @@ class SettingsTest : AppTestBase() {
     }
 
     @Test
-    fun `напоминания планируются и открывают панель записи`() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+    fun `будильник ставится, показывает уведомление с выбранным звуком и открывает панель записи`() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         openSettings()
         assertEquals(0, planned())
         rule.onNodeWithText("Напоминать отметить эмоцию").performScrollTo().performClick()
         await { planned() == 1 }
+        awaitText("Звук: Как у будильника")
+        shot("settings-reminders")
 
-        val worker = TestListenableWorkerBuilder<ReminderWorker>(app, workDataOf(ReminderWorker.TIME to "20:00")).build()
-        assertEquals(ListenableWorker.Result.success(), runBlocking { worker.doWork() })
-        val notifications = shadowOf(app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).allNotifications
-        assertEquals("Как вы сейчас?", notifications.single().extras.getString("android.title"))
+        // Системный список звуков возвращает выбранный.
+        val sound = Uri.parse("content://media/internal/audio/media/42")
+        rule.onNodeWithText("Звук: Как у будильника").performScrollTo().performClick()
+        val picker = shadowOf(rule.activity).nextStartedActivityForResult.intent
+        assertEquals(RingtoneManager.ACTION_RINGTONE_PICKER, picker.action)
+        rule.runOnUiThread {
+            shadowOf(rule.activity).receiveResult(picker, Activity.RESULT_OK, Intent().putExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, sound))
+        }
+        await { runBlocking { access.settings().current().reminderSound == ReminderSound.Custom(sound) } }
 
-        val intent = shadowOf(notifications.single().contentIntent).savedIntent
+        reminderAlarms().single().operation!!.send()
+        await { notifications().isNotEmpty() }
+        val notification = notifications().single()
+        assertEquals("Как вы сейчас?", notification.extras.getString("android.title"))
+        val channel = manager.getNotificationChannel(notification.channelId)
+        assertEquals(sound, channel.sound)
+        assertEquals(AudioAttributes.USAGE_ALARM, channel.audioAttributes.usage)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
+        assertEquals(1, planned())
+
+        // Без звука: канал пересоздаётся, старый не остаётся.
+        runBlocking { access.settings().setReminderSound(null) }
+        Notifications.showReminder(app, runBlocking { access.settings().current().reminderSound })
+        assertNull(manager.notificationChannels.single { it.id.startsWith("reminders") }.sound)
+
+        val intent = shadowOf(notification.contentIntent).savedIntent
         rule.activityRule.scenario.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, intent) }
         awaitText("Что вы чувствуете?")
 
         runBlocking { access.settings().setRemindersEnabled(false); access.reminders().apply(access.settings().current()) }
-        await { planned() == 0 }
+        assertEquals(0, planned())
+    }
+
+    @Test
+    fun `после перезагрузки будильник ставится снова`() {
+        awaitText("Отметить")
+        runBlocking { access.settings().setRemindersEnabled(true) }
+        assertEquals(0, planned())
+        app.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED).setClass(app, ReminderTimeReceiver::class.java))
+        await { planned() == 1 }
     }
 
     @Test
@@ -96,8 +143,11 @@ class SettingsTest : AppTestBase() {
     @Test
     fun `следующее напоминание сегодня или завтра`() {
         val now = ZonedDateTime.parse("2026-12-24T20:00:00+03:00")
-        assertEquals(now.plusHours(1), ReminderScheduler.nextOccurrence(now, LocalTime.of(21, 0)))
-        assertEquals(now.plusDays(1), ReminderScheduler.nextOccurrence(now, LocalTime.of(20, 0)))
-        assertTrue(ReminderScheduler.nextOccurrence(now, LocalTime.of(8, 0)).isAfter(now))
+        assertEquals(now.plusHours(1), next(now, 21))
+        assertEquals(now.plusDays(1), next(now, 20))
+        assertEquals(now.plusHours(1), next(now, 8, 20, 21))
+        assertEquals(now.plusHours(12), next(now, 8, 20))
     }
+
+    private fun next(now: ZonedDateTime, vararg hours: Int) = ReminderScheduler.nextOccurrence(now, hours.map { LocalTime.of(it, 0) })
 }

@@ -12,7 +12,11 @@
     <string name="theme_dark">Тёмная</string>
     <string name="settings_reminders">Напоминания</string>
     <string name="settings_reminders_switch">Напоминать отметить эмоцию</string>
-    <string name="settings_reminders_note">Напоминание может прийти на несколько минут позже выбранного времени.</string>
+    <string name="settings_reminders_note">Сработает как будильник: в выбранное время, с громкостью будильника, даже если телефон в беззвучном режиме. Чтобы было тихо, выберите «Без звука».</string>
+    <string name="settings_sound">Звук напоминания</string>
+    <string name="settings_sound_value">Звук: %1$s</string>
+    <string name="settings_sound_default">Как у будильника</string>
+    <string name="settings_sound_silent">Без звука</string>
     <string name="settings_reminders_denied">Чтобы включить напоминания, разрешите уведомления в настройках телефона</string>
     <string name="settings_reminder_add">Добавить время</string>
     <string name="settings_reminder_remove">Убрать напоминание в %1$s</string>
