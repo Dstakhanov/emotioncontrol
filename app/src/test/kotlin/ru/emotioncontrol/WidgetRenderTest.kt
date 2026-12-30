@@ -1,5 +1,6 @@
 package ru.emotioncontrol
 
+import ru.emotioncontrol.core.emotions.EmotionGroup
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -60,6 +61,7 @@ class WidgetRenderTest {
     private fun assertNotClipped(name: String, view: View) = texts(view).filter { it.visibility == View.VISIBLE && it.text.isNotEmpty() }.forEach { text ->
         val layout = text.layout
         val label = "$name: «${text.text}»"
+        assertTrue("$label сокращена", "custom" in name || "…" !in text.text)
         assertTrue("$label шире кнопки", (0 until layout.lineCount).all { layout.getEllipsisCount(it) == 0 })
         assertTrue("$label перенесена не там", layout.lineCount == text.text.lines().size)
         assertTrue("$label выше кнопки: ${layout.height} > ${text.height}", layout.height <= text.height + 4)
@@ -124,5 +126,26 @@ class WidgetRenderTest {
         RuntimeEnvironment.setQualifiers("+night")
         fill()
         states().filterKeys { it in listOf("groups", "saved", "emotions-TENSE") }.forEach { (name, state) -> render("night-$name", 320, 150, state) }
+    }
+
+    @Test
+    fun `свои эмоции в виджете`() {
+        fill()
+        val catalog = AppEntryPoint.get(context).catalog()
+        val names = listOf("Мандраж перед выступлением", "Щ".repeat(30), "Предпраздничная суета", "Ёрзание") + List(6) { "Своя эмоция ${it + 1}" }
+        val code = runBlocking { names.map { catalog.add(it, EmotionGroup.TENSE) }.first().code }
+        for ((prefix, size) in mapOf("custom" to (320 to 150), "custom-min" to (250 to 110))) {
+            for (page in 0..1) {
+                listOf("FAMILIES" to "null", "FAMILY" to "\"custom-TENSE\"").forEach { (screen, family) ->
+                    val name = "$prefix-$screen-$page"
+                    assertNotClipped(name, render(name, size.first, size.second, """{"screen":"$screen","group":"TENSE","family":$family,"page":$page}"""))
+                }
+            }
+        }
+        val saved = """{"screen":"SAVED","group":"TENSE","saved":{"entryId":"x","code":"$code","time":"15:30","intensity":2}}"""
+        render("custom-saved", 320, 150, saved)
+        // Эмоция исчезла после «Заменить всё»: виджет возвращается к группам.
+        runBlocking { catalog.updateCustom { emptyList() } }
+        assertTrue(texts(render("custom-gone", 320, 150, saved)).any { it.text.toString() == "Покой" })
     }
 }

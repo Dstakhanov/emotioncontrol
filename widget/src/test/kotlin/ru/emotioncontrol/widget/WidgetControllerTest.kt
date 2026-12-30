@@ -123,7 +123,7 @@ class WidgetControllerTest {
         // Грубая оценка ширины: 0,62 размера шрифта на букву.
         val fitter = LabelFitter({ text, sp -> text.length * sp * 0.62f }, { sp -> sp * 1.18f })
         val titles = catalog.active.map { it.title } + catalog.families.map { it.title }
-        val result = fitter.fit(titles, width = 56f, height = 40f)
+        val result = fitter.fit(titles, width = 56f, height = 52f)
         assertEquals(LabelFitter.MIN_SIZE, result.size)
         result.labels.zip(titles).forEach { (label, title) ->
             assertEquals(title.replace(" ", ""), label.text.replace("-\n", "").replace("\n", "").replace(" ", ""))
@@ -131,5 +131,25 @@ class WidgetControllerTest {
             assertTrue(title, label.lines <= 4)
         }
         assertEquals(14, fitter.fit(listOf("Страх"), 56f, 40f).size)
+    }
+
+    @Test
+    fun `страница сбрасывается при смене экрана`() = runTest {
+        var state = run(WidgetAction.OpenGroup(EmotionGroup.TENSE), WidgetAction.ShowFamilies, WidgetAction.OpenPage(1))
+        assertEquals(1, state.page)
+        state = run(WidgetAction.OpenFamily("custom-TENSE"), from = state)
+        assertEquals(0, state.page)
+        state = run(WidgetAction.OpenPage(2), WidgetAction.Back, from = state)
+        assertEquals(WidgetScreen.FAMILIES to 0, state.screen to state.page)
+    }
+
+    @Test
+    fun `любое своё название помещается в кнопку`() {
+        val fitter = LabelFitter({ text, sp -> text.length * sp * 0.62f }, { sp -> sp * 1.18f })
+        listOf("Ы".repeat(30), "Щ".repeat(12) + " " + "а".repeat(17), "Очень длинное название эмоции!").forEach { title ->
+            val label = fitter.fit(listOf(title), width = 56f, height = 40f).labels.single()
+            assertTrue(label.text, label.lines <= 3 && label.text.lines().size == label.lines)
+            assertTrue(label.text, label.text.lines().all { it.length * 11 * 0.62f <= 56f })
+        }
     }
 }

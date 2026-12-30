@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import ru.emotioncontrol.core.backup.BackupManager
 import ru.emotioncontrol.core.backup.SectionBackup
+import ru.emotioncontrol.core.emotions.CustomEmotionFile
 import ru.emotioncontrol.core.emotions.EmotionCatalog
 import ru.emotioncontrol.core.time.AppClock
 import java.io.File
@@ -34,7 +35,10 @@ abstract class CoreModule {
         @Provides
         @Singleton
         fun catalog(@ApplicationContext context: Context): EmotionCatalog =
-            EmotionCatalog.parse(context.resources.openRawResource(R.raw.emotions).bufferedReader().use { it.readText() })
+            EmotionCatalog.parse(
+                context.resources.openRawResource(R.raw.emotions).bufferedReader().use { it.readText() },
+                CustomEmotionFile(File(context.filesDir, "custom-emotions.json")),
+            )
 
         @Provides
         @Singleton
@@ -47,7 +51,7 @@ abstract class CoreModule {
 
         @Provides
         @Singleton
-        fun backupManager(@ApplicationContext context: Context, sections: Set<@JvmSuppressWildcards SectionBackup>, clock: AppClock): BackupManager =
-            BackupManager(sections, File(context.filesDir, "before-import.json"), clock)
+        fun backupManager(@ApplicationContext context: Context, sections: Set<@JvmSuppressWildcards SectionBackup>, catalog: EmotionCatalog, clock: AppClock): BackupManager =
+            BackupManager(sections, catalog, File(context.filesDir, "before-import.json"), clock)
     }
 }

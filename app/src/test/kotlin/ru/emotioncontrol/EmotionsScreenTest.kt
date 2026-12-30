@@ -1,5 +1,6 @@
 package ru.emotioncontrol
 
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -91,5 +92,57 @@ class EmotionsScreenTest : AppTestBase() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val info = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
         assertFalse(info.requestedPermissions.orEmpty().contains(android.Manifest.permission.INTERNET))
+    }
+
+    @Test
+    fun `новая эмоция добавляется в словарь и выбирается снова`() {
+        rule.onNodeWithText("Отметить").performClick()
+        awaitText("Найти эмоцию")
+        rule.onNodeWithText("Найти эмоцию").performTextInput("лёгкий азарт")
+        awaitText("Ничего не нашлось")
+        shot("custom-search", root = 1)
+        rule.onNodeWithText("Новая эмоция").performClick()
+        awaitText("Добавить")
+        rule.onNodeWithText("Добавить").assertIsNotEnabled()
+        rule.onAllNodesWithText("Радость").onLast().performClick()
+        shot("custom-card", root = 2)
+        rule.onNodeWithText("Добавить").performClick()
+        awaitText("Свои")
+        awaitText("Выбрано 1", substring = true)
+        shot("custom-added", root = 1)
+        rule.onNodeWithText("Сохранить").performClick()
+        await { todayEntries().size == 1 }
+        val code = todayEntries().single().emotions.single().code
+        assertEquals("Лёгкий азарт", access.catalog().find(code)!!.title)
+        await { rule.onAllNodesWithText("Сохранить").fetchSemanticsNodes().isEmpty() }
+        awaitText("Лёгкий азарт")
+
+        // В следующий раз эмоция уже в словаре, а повтор предлагает её же и не снимает отметку.
+        rule.onNodeWithText("Отметить").performClick()
+        awaitText("Найти эмоцию")
+        repeat(2) {
+            rule.onNodeWithText("Новая эмоция").performClick()
+            awaitText("Название")
+            rule.onNodeWithText("Название").performTextInput("легкий азарт")
+            awaitText("уже есть в словаре", substring = true)
+            shot("custom-exists", root = 2)
+            rule.onNodeWithText("Выбрать").performClick()
+            awaitText("Выбрано 1", substring = true)
+        }
+        assertEquals(1, access.catalog().custom.size)
+    }
+
+    @Test
+    fun `карточка новой эмоции при шрифте 200 процентов`() {
+        RuntimeEnvironment.setFontScale(2f)
+        rule.activityRule.scenario.recreate()
+        awaitText("Отметить")
+        rule.onNodeWithText("Отметить").performClick()
+        awaitText("Найти эмоцию")
+        rule.onNodeWithText("Новая эмоция").performClick()
+        awaitText("Название")
+        rule.onNodeWithText("Название").performScrollTo().performTextInput("тревога")
+        awaitText("уже есть в словаре", substring = true)
+        shot("custom-card-big", root = 2)
     }
 }

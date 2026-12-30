@@ -32,10 +32,11 @@ class EmpathyTest {
     private val now = ZonedDateTime.parse("2026-12-24T10:00:00+03:00")
     private val today = now.toLocalDate()
     private val catalog = context.resources.openRawResource(ru.emotioncontrol.core.R.raw.emotions).use { EmotionCatalog.parse(it.readBytes().decodeToString()) }
+    private val codes = catalog.all.map { it.code }.toSet()
     private val content = loadContent(context)
     private val db = Room.inMemoryDatabaseBuilder(context, EmpathyDatabase::class.java).build()
     private val repository = EmpathyRepository(db, content, AppClock { now })
-    private val backup = EmpathyBackup(db, content, catalog)
+    private val backup = EmpathyBackup(db, content)
 
     @After
     fun close() = db.close()
@@ -104,11 +105,11 @@ class EmpathyTest {
         repository.setPracticeNote(today, "Получилось")
         repository.saveConversation(repository.newConversation("c1").copy(person = "А.", said = "«Ладно»", wasChecked = true))
         val data = backup.export()
-        repeat(2) { backup.parse(data).apply(ImportMode.MERGE) }
+        repeat(2) { backup.parse(data, codes).apply(ImportMode.MERGE) }
         assertEquals(data, backup.export())
         repository.deleteConversation("c1")
         repository.setPracticeNote(today, "другое")
-        backup.parse(data).apply(ImportMode.REPLACE)
+        backup.parse(data, codes).apply(ImportMode.REPLACE)
         assertEquals(data, backup.export())
 
         val text = data.toString()
@@ -119,7 +120,7 @@ class EmpathyTest {
             text.replace("\"practice_id\":\"practice_", "\"practice_id\":\"x"),
         ).forEach {
             assertFalse(it == text)
-            assertTrue(runCatching { backup.parse(Json.parseToJsonElement(it)) }.exceptionOrNull() is BackupException)
+            assertTrue(runCatching { backup.parse(Json.parseToJsonElement(it), codes) }.exceptionOrNull() is BackupException)
         }
     }
 }

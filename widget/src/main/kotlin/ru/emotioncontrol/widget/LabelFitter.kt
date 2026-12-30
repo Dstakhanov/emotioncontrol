@@ -20,10 +20,19 @@ class LabelFitter(private val measure: (text: String, size: Int) -> Float, priva
             val lines = texts.map { wrap(it, size, width, hyphenate = false) }
             if (lines.all { it != null && it.size * lineHeight(size) <= height }) return result(size, lines.filterNotNull())
         }
+        val maxLines = ((height + TOLERANCE) / lineHeight(MIN_SIZE)).toInt().coerceAtLeast(MIN_LINES)
         return result(MIN_SIZE, texts.map { text ->
             // Из двух способов переноса берётся тот, что даёт меньше строк.
-            listOf(false, true).map { wrap(text, MIN_SIZE, width, hyphenate = true, fill = it)!! }.minBy { it.size }
+            val lines = listOf(false, true).map { wrap(text, MIN_SIZE, width, hyphenate = true, fill = it)!! }.minBy { it.size }
+            if (lines.size <= maxLines) lines else lines.take(maxLines - 1) + ellipsize(lines[maxLines - 1], width)
         })
+    }
+
+    /** Нужно только своим эмоциям: у них название может быть любым. */
+    private fun ellipsize(line: String, width: Float): String {
+        var text = line.trimEnd('-', ' ')
+        while (text.length > 1 && measure("$text…", MIN_SIZE) > width) text = text.dropLast(1)
+        return "$text…"
     }
 
     private fun result(size: Int, lines: List<List<String>>) = FittedLabels(size, lines.map { FittedLabel(it.joinToString("\n"), it.size) })
@@ -43,7 +52,10 @@ class LabelFitter(private val measure: (text: String, size: Int) -> Float, priva
             line = word.drop(head ?: 0)
             while (measure(line, size) > width) {
                 if (!hyphenate) return null
-                val at = hyphenPoints(line).lastOrNull { measure(line.take(it) + "-", size) <= width } ?: break
+                val at = hyphenPoints(line).lastOrNull { measure(line.take(it) + "-", size) <= width }
+                    // Слогов нет или слог не помещается: делим по буквам.
+                    ?: (1 until line.length).lastOrNull { !line[it].isLowSurrogate() && measure(line.take(it) + "-", size) <= width }
+                    ?: break
                 lines += line.take(at) + "-"
                 line = line.drop(at)
             }
@@ -53,6 +65,10 @@ class LabelFitter(private val measure: (text: String, size: Int) -> Float, priva
 
     companion object {
         const val MIN_SIZE = 11
+        private const val MIN_LINES = 2
+
+        /** [lineHeight] взята с запасом, поэтому небольшое превышение высоты допустимо. */
+        private const val TOLERANCE = 2f
         private const val VOWELS = "аеёиоуыэюя"
 
         /** Упрощённые правила русского переноса: в обеих частях есть гласная, вторая начинается с согласной перед гласной. */

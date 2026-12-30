@@ -127,16 +127,17 @@ private fun Screen(state: WidgetState, catalog: EmotionCatalog, counts: Map<Stri
     val group = state.group
     val saved = state.saved
     when {
-        state.screen == WidgetScreen.SAVED && saved != null -> Saved(saved, catalog, metrics)
-        group == null || state.screen == WidgetScreen.GROUPS -> Groups(entries, catalog, today, metrics)
+        state.screen == WidgetScreen.SAVED && saved != null && catalog.find(saved.code) != null -> Saved(saved, catalog, metrics)
+        // Эмоции могло не стать после импорта, тогда экран «Сохранено» показать нечем.
+        group == null || state.screen == WidgetScreen.GROUPS || state.screen == WidgetScreen.SAVED -> Groups(entries, catalog, today, metrics)
         metrics.compact -> CompactEmotions(group, WidgetController.page(catalog, group, counts, state.page), metrics)
         state.screen == WidgetScreen.FAMILIES -> {
             Header(group, text(group.title), metrics)
-            Grid(catalog.familiesOf(group).map { GridItem(it.title, WidgetAction.OpenFamily(it.code), group.shape) }, group, metrics)
+            Grid(paged(catalog.familiesOf(group).map { GridItem(it.title, WidgetAction.OpenFamily(it.code), group.shape) }, state.page), group, metrics)
         }
         state.screen == WidgetScreen.FAMILY && state.family != null -> {
             Header(group, catalog.families.find { it.code == state.family }?.title.orEmpty(), metrics)
-            Grid(catalog.ofFamily(state.family).map { it.toItem() }, group, metrics)
+            Grid(paged(catalog.ofFamily(state.family).map { it.toItem() }, state.page), group, metrics)
         }
         else -> {
             Header(group, text(group.title), metrics)
@@ -196,6 +197,17 @@ private fun Groups(entries: List<Entry>, catalog: EmotionCatalog, today: LocalDa
 private class GridItem(val title: String, val action: WidgetAction, @param:DrawableRes val shape: Int, val neutral: Boolean = false)
 
 private fun Emotion.toItem() = GridItem(title, WidgetAction.Pick(code), group.shape)
+
+private const val GRID_SIZE = 8
+
+/** Если кнопок больше восьми, последняя на каждой странице листает дальше по кругу. */
+@Composable
+private fun paged(items: List<GridItem>, page: Int): List<GridItem> {
+    if (items.size <= GRID_SIZE) return items
+    val pages = items.chunked(GRID_SIZE - 1)
+    val current = page.coerceIn(pages.indices)
+    return pages[current] + GridItem(text(R.string.widget_more), WidgetAction.OpenPage((current + 1) % pages.size), R.drawable.widget_shape_neutral, neutral = true)
+}
 
 @Composable
 private fun Header(group: EmotionGroup, title: String, metrics: Metrics) {

@@ -21,6 +21,13 @@
     <string name="picker_frequent">Частые</string>
     <string name="picker_nothing_found">Ничего не нашлось</string>
     <string name="picker_choose_group">Выберите группу или найдите эмоцию по названию</string>
+    <string name="picker_new">Новая эмоция</string>
+    <string name="new_emotion_group">Группа</string>
+    <string name="new_emotion_name">Название</string>
+    <string name="new_emotion_add">Добавить</string>
+    <string name="new_emotion_counter">%1$d из %2$d</string>
+    <string name="new_emotion_exists">«%1$s» уже есть в словаре, группа «%2$s»</string>
+    <string name="new_emotion_failed">Не удалось сохранить. Проверьте, есть ли на телефоне свободное место</string>
     <string name="intensity_label">Сила %1$d из 3</string>
     <string name="step_of">Шаг %1$d из %2$d</string>
     <string name="delete_confirm_title">Удалить запись?</string>

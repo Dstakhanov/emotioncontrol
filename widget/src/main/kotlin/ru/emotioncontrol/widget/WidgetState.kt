@@ -15,7 +15,7 @@ data class WidgetState(
     val screen: WidgetScreen = WidgetScreen.GROUPS,
     val group: EmotionGroup? = null,
     val family: String? = null,
-    /** Страница списка эмоций при высоте в одну ячейку. */
+    /** Страница списка, если он не помещается целиком. */
     val page: Int = 0,
     val saved: SavedEntry? = null,
     val lastTap: Tap? = null,
@@ -40,6 +40,10 @@ sealed interface WidgetAction {
 
     @Serializable
     data object NextPage : WidgetAction
+
+    /** Страница семейств или эмоций семейства, когда их больше, чем кнопок. */
+    @Serializable
+    data class OpenPage(val page: Int) : WidgetAction
 
     @Serializable
     data class Pick(val code: String) : WidgetAction
